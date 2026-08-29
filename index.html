@@ -3,82 +3,215 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Gacha Machine</title>
+    <title>Personalized Gacha Machine</title>
     <style>
-        /* This makes the website look clean and centered */
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f7f9fc;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            height: 100vh;
+            padding: 40px 20px;
             margin: 0;
         }
         .gacha-container {
             background-color: white;
             padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
             text-align: center;
-            max-width: 400px;
+            max-width: 450px;
+            width: 100%;
+            margin-bottom: 25px;
+            border: 3px solid #ff4757;
+        }
+        .setup-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            max-width: 450px;
             width: 100%;
         }
-        button {
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #e4e7eb;
+            border-radius: 10px;
+            outline: none;
+            width: 94%;
+        }
+        input[type="text"]:focus {
+            border-color: #ff4757;
+        }
+        .add-btn {
+            background-color: #2ed573;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+        .pull-btn {
             background-color: #ff4757;
             color: white;
             border: none;
-            padding: 12px 24px;
-            font-size: 18px;
-            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 30px;
             cursor: pointer;
-            transition: transform 0.1s;
+            margin-top: 15px;
+            width: 100%;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
         }
         button:active {
-            transform: scale(0.95);
+            transform: scale(0.97);
+        }
+        /* Style for the revealed capsule prize */
+        .prize-card {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #fff9e6;
+            border: 2px dashed #ffa502;
+            border-radius: 12px;
+            min-height: 80px;
+        }
+        #display-recipient {
+            font-size: 16px;
+            color: #747d8c;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 8px 0;
+            font-weight: bold;
         }
         #display-message {
-            font-size: 22px;
+            font-size: 24px;
             font-weight: bold;
             color: #2f3542;
-            margin-top: 25px;
-            min-height: 30px;
+            margin: 0;
+        }
+        ul {
+            text-align: left;
+            padding-left: 20px;
+            max-height: 120px;
+            overflow-y: auto;
+            color: #57606f;
+        }
+        .pool-item {
+            font-size: 14px;
+            margin-bottom: 5px;
         }
     </style>
 </head>
 <body>
 
+<!-- 1. The Gacha Machine Play Area -->
 <div class="gacha-container">
-    <h1>🎁 Gacha Machine 🎁</h1>
-    <button id="gacha-button">Pull Gacha!</button>
-    <p id="display-message">Click to get a message!</p>
+    <h1>🎁 Surprise Gacha Machine 🎁</h1>
+    <button id="gacha-button" class="pull-btn">Pull Gacha!</button>
+    
+    <div class="prize-card">
+        <p id="display-recipient">To: Someone Special</p>
+        <p id="display-message">Add messages below to start!</p>
+    </div>
+</div>
+
+<!-- 2. The Setup Area -->
+<div class="setup-container">
+    <h3 style="margin-top: 0;">⚙️ Load the Machine</h3>
+    
+    <div class="input-group">
+        <input type="text" id="recipient-input" placeholder="Who is this message for? (e.g. Mom, Alex)">
+        <input type="text" id="message-input" placeholder="Type their custom secret message...">
+        <button id="add-button" class="add-btn">Add to Capsule Pool</button>
+    </div>
+
+    <h4>Capsules currently inside machine:</h4>
+    <ul id="message-list"></ul>
 </div>
 
 <script>
-    // 1. Put your custom messages here!
-    const gachaMessages = [
-        "Common Cat 🐱",
-        "Rare Dragon 🐉",
-        "Epic Phoenix 🐦‍🔥",
-        "Legendary Unicorn 🦄",
-        "Try Again! 🍀"
-    ];
-
+    // Using objects to save both the recipient and the message together
+    let gachaPool = [];
     let lastPick = -1;
 
-    const button = document.getElementById("gacha-button");
-    const display = document.getElementById("display-message");
+    // Get HTML elements
+    const recipientInput = document.getElementById("recipient-input");
+    const messageInput = document.getElementById("message-input");
+    const addBtn = document.getElementById("add-button");
+    const gachaBtn = document.getElementById("gacha-button");
+    const displayRecipient = document.getElementById("display-recipient");
+    const displayMessage = document.getElementById("display-message");
+    const listDisplay = document.getElementById("message-list");
 
-    button.addEventListener("click", () => {
-        let currentPick;
+    // Update the visual pool list
+    function updateListDisplay() {
+        listDisplay.innerHTML = "";
+        gachaPool.forEach((item) => {
+            const li = document.createElement("li");
+            li.className = "pool-item";
+            li.innerText = `For: ${item.to} ➡️ "${item.msg}"`;
+            listDisplay.appendChild(li);
+        });
+    }
+
+    // Add object into pool
+    addBtn.addEventListener("click", () => {
+        const toText = recipientInput.value.trim() || "Someone Special";
+        const msgText = messageInput.value.trim();
         
-        // Prevent back-to-back repeats
+        if (msgText !== "") {
+            gachaPool.push({ to: toText, msg: msgText });
+            
+            // Clear input fields
+            recipientInput.value = "";
+            messageInput.value = "";
+            
+            updateListDisplay();
+            
+            if(gachaPool.length === 1) {
+                displayMessage.innerText = "Ready to pull!";
+                displayRecipient.innerText = "Waiting...";
+            }
+        } else {
+            alert("Please type a message before adding!");
+        }
+    });
+
+    // Pull Gacha Button Logic
+    gachaBtn.addEventListener("click", () => {
+        if (gachaPool.length === 0) {
+            displayMessage.innerText = "⚠️ Machine is empty!";
+            displayRecipient.innerText = "Error";
+            return;
+        }
+        
+        if (gachaPool.length === 1) {
+            displayRecipient.innerText = `To: ${gachaPool[0].to}`;
+            displayMessage.innerText = gachaPool[0].msg;
+            return;
+        }
+
+        let currentPick;
         do {
-            currentPick = Math.floor(Math.random() * gachaMessages.length);
+            currentPick = Math.floor(Math.random() * gachaPool.length);
         } while (currentPick === lastPick);
         
         lastPick = currentPick;
-        display.innerText = gachaMessages[currentPick];
+        
+        // Update the screen with the selected capsule data
+        displayRecipient.innerText = `To: ${gachaPool[currentPick].to}`;
+        displayMessage.innerText = gachaPool[currentPick].msg;
     });
 </script>
 
