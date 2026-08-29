@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Gacha Machine</title>
+    <style>
+        /* This makes the website look clean and centered */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .gacha-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        button {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        #display-message {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2f3542;
+            margin-top: 25px;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="gacha-container">
+    <h1>🎁 Gacha Machine 🎁</h1>
+    <button id="gacha-button">Pull Gacha!</button>
+    <p id="display-message">Click to get a message!</p>
+</div>
+
+<script>
+    // 1. Put your custom messages here!
+    const gachaMessages = [
+        "Common Cat 🐱",
+        "Rare Dragon 🐉",
+        "Epic Phoenix 🐦‍🔥",
+        "Legendary Unicorn 🦄",
+        "Try Again! 🍀"
+    ];
+
+    let lastPick = -1;
+
+    const button = document.getElementById("gacha-button");
+    const display = document.getElementById("display-message");
+
+    button.addEventListener("click", () => {
+        let currentPick;
+        
+        // Prevent back-to-back repeats
+        do {
+            currentPick = Math.floor(Math.random() * gachaMessages.length);
+        } while (currentPick === lastPick);
+        
+        lastPick = currentPick;
+        display.innerText = gachaMessages[currentPick];
+    });
+</script>
+
+</body>
+</html>
